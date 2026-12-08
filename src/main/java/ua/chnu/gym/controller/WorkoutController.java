@@ -22,6 +22,13 @@ public class WorkoutController {
         return workoutService.getAll();
     }
 
+    /** Тренування, які створив поточний тренер (за email із JWT). */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/my")
+    public List<Workout> getMine() {
+        return workoutService.getMine();
+    }
+
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}")
     public Workout getById(@PathVariable String id) {

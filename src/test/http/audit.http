@@ -1,0 +1,75 @@
+### Lab 10 — аудит за користувачем із JWT
+# createdBy / lastModifiedBy = email із токена; журнал дій у колекції audit_log
+@baseUrl = http://localhost:8080/api/v1
+
+### 1. Логін тренера
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "coach@gym.ua",
+  "password": "coach"
+}
+
+> {% client.global.set("coachToken", response.body.token); %}
+
+### 2. Логін власника
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "owner@gym.ua",
+  "password": "owner"
+}
+
+> {% client.global.set("ownerToken", response.body.token); %}
+
+### 3. coach створює тренування -> 201, createdBy = coach@gym.ua, version = 0
+POST {{baseUrl}}/workouts
+Authorization: Bearer {{coachToken}}
+Content-Type: application/json
+
+{
+  "title": "Glute bridge & squats",
+  "muscleGroup": "LEGS",
+  "durationMinutes": 50,
+  "difficulty": "MEDIUM"
+}
+
+> {% client.global.set("workoutId", response.body.id); %}
+
+### 4. coach оновлює тренування -> 200, lastModifiedBy = coach@gym.ua, version = 1
+PUT {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Bearer {{coachToken}}
+Content-Type: application/json
+
+{
+  "title": "Glute bridge & squats",
+  "muscleGroup": "LEGS",
+  "durationMinutes": 65,
+  "difficulty": "HARD"
+}
+
+### 5. Мої тренування (createdBy = email із токена) -> 200
+GET {{baseUrl}}/workouts/my
+Authorization: Bearer {{coachToken}}
+
+### 6. Історія тренування (CREATE, UPDATE) -> 200
+GET {{baseUrl}}/audit/workouts/{{workoutId}}
+Authorization: Bearer {{coachToken}}
+
+### 7. coach видаляє тренування -> 204 (документа немає, але запис DELETE лишається в журналі)
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Bearer {{coachToken}}
+
+### 8. Повний журнал аудиту — тільки власник -> 200
+GET {{baseUrl}}/audit
+Authorization: Bearer {{ownerToken}}
+
+### 9. Журнал дій конкретного користувача -> 200
+GET {{baseUrl}}/audit?user=coach@gym.ua
+Authorization: Bearer {{ownerToken}}
+
+### 10. Тренер не бачить повний журнал -> 403
+GET {{baseUrl}}/audit
+Authorization: Bearer {{coachToken}}

@@ -139,3 +139,18 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * CSRF вимкнено: токен іде в заголовку, а не в cookie, тож браузер не підставить його в чужий запит.
 * `AccessTests` переписано на Bearer-токени (16 тестів), разом з `JwtServiceTests` — 22 тести.
 * Запити: `src/test/http/jwt-access.http`.
+
+---
+
+## Лаба 10 — Аудит за користувачем із JWT
+
+* `AuditorAwareImpl` бере користувача, якого `JwtFilter` поклав у `SecurityContext`, і повертає його email
+  (claim `sub` токена) → `createdBy` / `lastModifiedBy` у тренуваннях. Без автентифікації — `system`.
+* `AuditLog` (колекція `audit_log`) — журнал дій `CREATE` / `UPDATE` / `DELETE`; `performedBy` і `performedAt`
+  теж заповнює Spring Data Auditing. Запис про `DELETE` лишається, навіть коли тренування вже видалене.
+* Нові endpoint-и:
+  * `GET /api/v1/workouts/my` — тренування, створені поточним тренером (`ADMIN`);
+  * `GET /api/v1/audit/workouts/{id}` — історія тренування (`ADMIN`, `SUPERADMIN`);
+  * `GET /api/v1/audit[?user=email]` — весь журнал або дії одного користувача (`SUPERADMIN`).
+* Тести: `AuditTests` (5) + нові кейси в `AccessTests` — разом 33 тести.
+* Запити: `src/test/http/audit.http`.

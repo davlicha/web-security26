@@ -13,11 +13,13 @@ import ua.chnu.gym.auth.AuthenticationController;
 import ua.chnu.gym.auth.AuthenticationService;
 import ua.chnu.gym.config.BeansConfiguration;
 import ua.chnu.gym.config.SecurityConfig;
+import ua.chnu.gym.controller.AuditController;
 import ua.chnu.gym.controller.GymController;
 import ua.chnu.gym.controller.WorkoutController;
 import ua.chnu.gym.jwt.JwtFilter;
 import ua.chnu.gym.jwt.JwtService;
 import ua.chnu.gym.model.Workout;
+import ua.chnu.gym.service.AuditLogService;
 import ua.chnu.gym.service.WorkoutService;
 import ua.chnu.gym.user.User;
 import ua.chnu.gym.user.UserDetailsServiceImpl;
@@ -43,10 +45,11 @@ import static ua.chnu.gym.TestUsers.COACH_USER;
 import static ua.chnu.gym.TestUsers.OWNER_USER;
 
 /**
- * Lab 9: доступ до API за JWT-токеном у заголовку "Authorization: Bearer ...".
+ * Доступ до API за JWT-токеном у заголовку "Authorization: Bearer ...".
  * Користувачі беруться з замоканого UserRepository, MongoDB не потрібна.
  */
-@WebMvcTest(controllers = {WorkoutController.class, GymController.class, AuthenticationController.class})
+@WebMvcTest(controllers = {WorkoutController.class, GymController.class, AuthenticationController.class,
+        AuditController.class})
 @Import({SecurityConfig.class, BeansConfiguration.class, UserDetailsServiceImpl.class,
         AuthenticationService.class, JwtService.class, JwtFilter.class})
 class AccessTests {
@@ -66,6 +69,9 @@ class AccessTests {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private AuditLogService auditLogService;
 
     @BeforeEach
     void setUpUsers() {
@@ -229,5 +235,44 @@ class AccessTests {
     void coach_canOpenStaffPage_200() throws Exception {
         mockMvc.perform(get("/api/v1/gym/staff").with(bearer(COACH_USER)))
                 .andExpect(status().isOk());
+    }
+
+    // ---------- аудит (лаба 10) ----------
+
+    @Test
+    void owner_canReadAuditLog_200() throws Exception {
+        when(auditLogService.getAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/audit").with(bearer(OWNER_USER)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void coach_cannotReadFullAuditLog_403() throws Exception {
+        mockMvc.perform(get("/api/v1/audit").with(bearer(COACH_USER)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void coach_canReadWorkoutHistory_200() throws Exception {
+        when(auditLogService.getForWorkout("1")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/audit/workouts/1").with(bearer(COACH_USER)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void coach_canSeeOwnWorkouts_200() throws Exception {
+        when(workoutService.getMine()).thenReturn(List.of(legDay()));
+
+        mockMvc.perform(get("/api/v1/workouts/my").with(bearer(COACH_USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("1"));
+    }
+
+    @Test
+    void client_cannotUseMyWorkouts_403() throws Exception {
+        mockMvc.perform(get("/api/v1/workouts/my").with(bearer(CLIENT_USER)))
+                .andExpect(status().isForbidden());
     }
 }
