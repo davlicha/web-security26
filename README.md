@@ -34,3 +34,13 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * `WorkoutService` — зберігає тренування у списку в пам'яті.
 * `WorkoutController` — REST `/api/v1/workouts`: `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}`.
 * Запити для перевірки: `src/test/http/workouts.http`.
+
+---
+
+## Лаба 2 — Basic Auth
+
+* Додано `spring-boot-starter-security`.
+* Один користувач у `application.properties`: `coach` / `coach`.
+* Без авторизації або з неправильним паролем — `401 Unauthorized`.
+* `POST/PUT/DELETE` поки що повертають `403`, бо CSRF увімкнено за замовчуванням (розв'язуємо в лабі 3).
+* Запити: `src/test/http/basic-auth.http`.

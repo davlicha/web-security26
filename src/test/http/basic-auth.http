@@ -1,0 +1,46 @@
+### Lab 2 — Basic Auth (користувач coach / coach)
+@baseUrl = http://localhost:8080/api/v1/workouts
+
+### 1. Без авторизації -> 401
+GET {{baseUrl}}
+Accept: application/json
+
+### 2. Правильний логін/пароль -> 200
+GET {{baseUrl}}
+Authorization: Basic coach coach
+Accept: application/json
+
+### 3. Неправильний пароль -> 401
+GET {{baseUrl}}
+Authorization: Basic coach wrong
+Accept: application/json
+
+### 4. Неіснуючий користувач -> 401
+GET {{baseUrl}}
+Authorization: Basic stranger coach
+Accept: application/json
+
+### 5. Одне тренування з авторизацією -> 200
+GET {{baseUrl}}/1
+Authorization: Basic coach coach
+Accept: application/json
+
+### 6. Те саме у вигляді base64 (coach:coach) -> 200
+GET {{baseUrl}}/2
+Authorization: Basic Y29hY2g6Y29hY2g=
+Accept: application/json
+
+### 7. POST без CSRF-токена -> 403 (CSRF увімкнено за замовчуванням, вирішуємо в лабі 3)
+POST {{baseUrl}}
+Authorization: Basic coach coach
+Content-Type: application/json
+
+{
+  "title": "Cardio intervals",
+  "muscleGroup": "CARDIO",
+  "durationMinutes": 30,
+  "difficulty": "MEDIUM"
+}
+
+### 8. Статична сторінка теж закрита -> 401
+GET http://localhost:8080/index.html
