@@ -1,0 +1,27 @@
+# Gym Security — лабораторні з Web Security
+
+REST API для спортзалу: **тренування (workouts)**, які створює тренер і переглядають клієнти.
+Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
+
+Кожна лабораторна лежить в окремій гілці; кожна наступна гілка будується на попередній.
+
+| Лаба | Гілка | Що зроблено |
+|------|-------|-------------|
+| 1  | `lab1-web-app`      | CRUD для тренувань (дані в пам'яті), `index.html` |
+| 2  | `lab2-basic-auth`   | Spring Security, Basic Auth з одним користувачем |
+| 3  | `lab3-csrf-audit`   | MongoDB, CSRF-токен у cookie, аудит (`createdBy`, `createdDate`…) |
+| 4  | `lab4-multi-user`   | Кілька користувачів і ролей, доступ за URL |
+| 5  | `lab5-annotations`  | `@PreAuthorize` на методах, BCrypt |
+| 6  | `lab6-junit`        | JUnit + MockMvc тести доступу |
+| 7  | `lab7-jwt-settings` | Користувачі в БД, `AuthenticationManager`, endpoint логіну |
+| 8  | `lab8-jwt-token`    | Генерація JWT при логіні |
+| 9  | `lab9-jwt-filter`   | `JwtFilter`, stateless-доступ за Bearer-токеном |
+| 10 | `lab10-jwt-audit`   | Аудит змін за користувачем з JWT |
+
+## Запуск
+
+```bash
+./mvnw spring-boot:run
+```
+
+Застосунок: http://localhost:8080
