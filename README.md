@@ -84,3 +84,17 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
   (`hasRole('ADMIN')`, `hasAnyRole('USER', 'ADMIN')`, …).
 * Паролі користувачів зберігаються як **BCrypt**-хеші (`PasswordEncoder`).
 * Запити: `src/test/http/annotations.http`.
+
+---
+
+## Лаба 6 — JUnit-тести доступу
+
+* `src/test/java/ua/chnu/gym/AccessTests.java` — 15 тестів `@WebMvcTest` + `MockMvc`.
+* `WorkoutService` підмінено `@MockitoBean`, тому для тестів **не потрібна MongoDB**.
+* Перевіряються: 401 без логіну / з неправильним паролем, 403 для чужої ролі, 403 без CSRF-токена,
+  200/201/204 для дозволених дій. Використано `httpBasic(...)`, `@WithMockUser`, `@WithAnonymousUser`.
+* Залежність `spring-boot-starter-security-test` (у Spring Boot 4 саме вона підключає `@WithMockUser` до MockMvc).
+
+```bash
+./mvnw test
+```
