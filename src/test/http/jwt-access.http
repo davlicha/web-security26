@@ -1,0 +1,113 @@
+### Lab 9 — доступ за JWT (Authorization: Bearer <token>)
+# Спочатку виконайте запити 1-3: токени збережуться у змінні
+@baseUrl = http://localhost:8080/api/v1
+
+### 1. Логін тренера (ADMIN)
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "coach@gym.ua",
+  "password": "coach"
+}
+
+> {% client.global.set("coachToken", response.body.token); %}
+
+### 2. Логін клієнта (USER)
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "client@gym.ua",
+  "password": "client"
+}
+
+> {% client.global.set("clientToken", response.body.token); %}
+
+### 3. Логін власника (SUPERADMIN)
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "owner@gym.ua",
+  "password": "owner"
+}
+
+> {% client.global.set("ownerToken", response.body.token); %}
+
+### 4. Без токена -> 401
+GET {{baseUrl}}/workouts
+
+### 5. Підроблений токен -> 401
+GET {{baseUrl}}/workouts
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjb2FjaEBneW0udWEifQ.fake-signature
+
+### 6. client читає тренування -> 200
+GET {{baseUrl}}/workouts
+Authorization: Bearer {{clientToken}}
+
+### 7. owner читає тренування -> 403
+GET {{baseUrl}}/workouts
+Authorization: Bearer {{ownerToken}}
+
+### 8. coach створює тренування -> 201 (CSRF-токен більше не потрібен)
+POST {{baseUrl}}/workouts
+Authorization: Bearer {{coachToken}}
+Content-Type: application/json
+
+{
+  "title": "Kettlebell circuit",
+  "muscleGroup": "FULL_BODY",
+  "durationMinutes": 35,
+  "difficulty": "MEDIUM"
+}
+
+> {% client.global.set("workoutId", response.body.id); %}
+
+### 9. client створює тренування -> 403
+POST {{baseUrl}}/workouts
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "title": "Kettlebell circuit",
+  "muscleGroup": "FULL_BODY",
+  "durationMinutes": 35,
+  "difficulty": "MEDIUM"
+}
+
+### 10. coach оновлює тренування -> 200
+PUT {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Bearer {{coachToken}}
+Content-Type: application/json
+
+{
+  "title": "Kettlebell circuit",
+  "muscleGroup": "FULL_BODY",
+  "durationMinutes": 45,
+  "difficulty": "HARD"
+}
+
+### 11. client видаляє тренування -> 403
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Bearer {{clientToken}}
+
+### 12. coach видаляє тренування -> 204
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Bearer {{coachToken}}
+
+### 13. client -> /gym/coach -> 403
+GET {{baseUrl}}/gym/coach
+Authorization: Bearer {{clientToken}}
+
+### 14. coach -> /gym/coach -> 200
+GET {{baseUrl}}/gym/coach
+Authorization: Bearer {{coachToken}}
+
+### 15. owner -> /gym/owner -> 200
+GET {{baseUrl}}/gym/owner
+Authorization: Bearer {{ownerToken}}
+
+### 16. owner -> /gym/staff -> 200
+GET {{baseUrl}}/gym/staff
+Authorization: Bearer {{ownerToken}}

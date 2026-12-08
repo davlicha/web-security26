@@ -127,3 +127,15 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * `POST /api/v1/auth/authenticate` тепер повертає `token`.
 * `JwtServiceTests` — 6 unit-тестів: subject, claims, власник токена, прострочений токен, підробений підпис.
 * Запити: `src/test/http/jwt-token.http`.
+
+---
+
+## Лаба 9 — Доступ за JWT (`JwtFilter`)
+
+* `JwtFilter extends OncePerRequestFilter`: бере `Authorization: Bearer <jwt>`, перевіряє підпис і строк дії,
+  завантажує користувача і кладе його в `SecurityContext`. Поганий / прострочений токен — запит лишається анонімним → `401`.
+* `SecurityConfig`: `SessionCreationPolicy.STATELESS`, `JwtFilter` перед `UsernamePasswordAuthenticationFilter`,
+  Basic Auth прибрано, без токена — `401` (`HttpStatusEntryPoint`).
+* CSRF вимкнено: токен іде в заголовку, а не в cookie, тож браузер не підставить його в чужий запит.
+* `AccessTests` переписано на Bearer-токени (16 тестів), разом з `JwtServiceTests` — 22 тести.
+* Запити: `src/test/http/jwt-access.http`.
