@@ -25,3 +25,12 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 ```
 
 Застосунок: http://localhost:8080
+
+---
+
+## Лаба 1 — Web-застосунок (CRUD)
+
+* `Workout` — модель тренування (`title`, `muscleGroup`, `durationMinutes`, `difficulty`).
+* `WorkoutService` — зберігає тренування у списку в пам'яті.
+* `WorkoutController` — REST `/api/v1/workouts`: `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}`.
+* Запити для перевірки: `src/test/http/workouts.http`.

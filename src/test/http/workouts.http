@@ -1,0 +1,41 @@
+### Lab 1 — CRUD без захисту
+@baseUrl = http://localhost:8080/api/v1/workouts
+
+### 1. Всі тренування -> 200
+GET {{baseUrl}}
+Accept: application/json
+
+### 2. Одне тренування -> 200
+GET {{baseUrl}}/2
+Accept: application/json
+
+### 3. Створити тренування -> 201
+# @name createWorkout
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Back & biceps",
+  "muscleGroup": "BACK",
+  "durationMinutes": 55,
+  "difficulty": "MEDIUM"
+}
+
+> {% client.global.set("workoutId", response.body.id); %}
+
+### 4. Оновити тренування -> 200
+PUT {{baseUrl}}/{{workoutId}}
+Content-Type: application/json
+
+{
+  "title": "Back & biceps (heavy)",
+  "muscleGroup": "BACK",
+  "durationMinutes": 70,
+  "difficulty": "HARD"
+}
+
+### 5. Видалити тренування -> 204
+DELETE {{baseUrl}}/{{workoutId}}
+
+### 6. Неіснуюче тренування -> 404
+GET {{baseUrl}}/no-such-id
