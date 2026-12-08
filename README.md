@@ -56,3 +56,21 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * **Аудит**: `Auditable` (`createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate`, `version`),
   `@EnableMongoAuditing`, `AuditorAwareImpl` бере ім'я з `SecurityContext`.
 * Запити: `src/test/http/csrf-audit.http`.
+
+---
+
+## Лаба 4 — Кілька користувачів і ролей
+
+Користувачі (`InMemoryUserDetailsManager`):
+
+| Логін / пароль | Роль | Хто це |
+|---|---|---|
+| `coach` / `coach`   | `ADMIN`      | тренер |
+| `client` / `client` | `USER`       | клієнт залу |
+| `owner` / `owner`   | `SUPERADMIN` | власник залу |
+
+Доступ налаштовано в `SecurityConfig` через `requestMatchers(...)`:
+
+* `GET /api/v1/workouts/**` — `USER`, `ADMIN`; `POST/PUT/DELETE` — тільки `ADMIN`.
+* `/api/v1/gym/hello` — всім; `/gym/client` — `USER`; `/gym/coach` — `ADMIN`; `/gym/owner` — `SUPERADMIN`; `/gym/staff` — `ADMIN`/`SUPERADMIN`.
+* Запити: `src/test/http/multi-user.http`.

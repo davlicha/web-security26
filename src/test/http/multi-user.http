@@ -1,0 +1,73 @@
+### Lab 4 — кілька користувачів, доступ за URL
+# coach/coach = ADMIN (тренер), client/client = USER (клієнт), owner/owner = SUPERADMIN (власник)
+@baseUrl = http://localhost:8080/api/v1
+
+### 0. CSRF-токен
+GET {{baseUrl}}/csrf
+Authorization: Basic coach coach
+
+> {% client.global.set("csrfToken", response.body.token); %}
+
+### 1. Гість без логіну -> 200 (permitAll)
+GET {{baseUrl}}/gym/hello
+
+### 2. client -> /gym/client -> 200
+GET {{baseUrl}}/gym/client
+Authorization: Basic client client
+
+### 3. client -> /gym/coach -> 403
+GET {{baseUrl}}/gym/coach
+Authorization: Basic client client
+
+### 4. coach -> /gym/coach -> 200
+GET {{baseUrl}}/gym/coach
+Authorization: Basic coach coach
+
+### 5. owner -> /gym/owner -> 200
+GET {{baseUrl}}/gym/owner
+Authorization: Basic owner owner
+
+### 6. coach -> /gym/staff -> 200 (ADMIN або SUPERADMIN)
+GET {{baseUrl}}/gym/staff
+Authorization: Basic coach coach
+
+### 7. client читає тренування -> 200
+GET {{baseUrl}}/workouts
+Authorization: Basic client client
+
+### 8. owner читає тренування -> 403 (немає ролі USER/ADMIN)
+GET {{baseUrl}}/workouts
+Authorization: Basic owner owner
+
+### 9. client створює тренування -> 403
+POST {{baseUrl}}/workouts
+Authorization: Basic client client
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Yoga stretch",
+  "muscleGroup": "FULL_BODY",
+  "durationMinutes": 40,
+  "difficulty": "EASY"
+}
+
+### 10. coach створює тренування -> 201 (createdBy = coach)
+POST {{baseUrl}}/workouts
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Yoga stretch",
+  "muscleGroup": "FULL_BODY",
+  "durationMinutes": 40,
+  "difficulty": "EASY"
+}
+
+> {% client.global.set("workoutId", response.body.id); %}
+
+### 11. coach видаляє тренування -> 204
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
