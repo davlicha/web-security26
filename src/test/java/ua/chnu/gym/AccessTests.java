@@ -14,6 +14,7 @@ import ua.chnu.gym.auth.AuthenticationController;
 import ua.chnu.gym.auth.AuthenticationService;
 import ua.chnu.gym.config.BeansConfiguration;
 import ua.chnu.gym.config.SecurityConfig;
+import ua.chnu.gym.jwt.JwtService;
 import ua.chnu.gym.controller.GymController;
 import ua.chnu.gym.controller.WorkoutController;
 import ua.chnu.gym.model.Workout;
@@ -47,7 +48,8 @@ import static ua.chnu.gym.TestUsers.OWNER;
  * Користувачі тепер беруться з UserRepository (замоканого), тому MongoDB для тестів не потрібна.
  */
 @WebMvcTest(controllers = {WorkoutController.class, GymController.class, AuthenticationController.class})
-@Import({SecurityConfig.class, BeansConfiguration.class, UserDetailsServiceImpl.class, AuthenticationService.class})
+@Import({SecurityConfig.class, BeansConfiguration.class, UserDetailsServiceImpl.class,
+        AuthenticationService.class, JwtService.class})
 class AccessTests {
 
     private static final String WORKOUT_JSON = """
@@ -227,7 +229,8 @@ class AccessTests {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Ivan Petrenko"))
-                .andExpect(jsonPath("$.roles", hasItem("ROLE_ADMIN")));
+                .andExpect(jsonPath("$.roles", hasItem("ROLE_ADMIN")))
+                .andExpect(jsonPath("$.token").isNotEmpty());
     }
 
     @Test

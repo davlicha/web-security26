@@ -116,3 +116,14 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * `POST /api/v1/auth/authenticate` (`{"email", "password"}`) — перевіряє логін через `AuthenticationManager`
   і повертає ім'я та ролі; неправильні дані — `401`. Токен з'явиться в лабі 8.
 * Запити: `src/test/http/auth.http`.
+
+---
+
+## Лаба 8 — Генерація JWT
+
+* Залежності `jjwt-api / jjwt-impl / jjwt-jackson` (0.12.6).
+* `JwtService`: `generateToken(...)` (claims: `sub` = email, `fullName`, `authorities`, `iat`, `exp`),
+  `extractUsername`, `extractClaim`, `isTokenValid`. Підпис HMAC-SHA512, секрет і строк дії — в `application.properties`.
+* `POST /api/v1/auth/authenticate` тепер повертає `token`.
+* `JwtServiceTests` — 6 unit-тестів: subject, claims, власник токена, прострочений токен, підробений підпис.
+* Запити: `src/test/http/jwt-token.http`.

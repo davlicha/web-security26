@@ -1,0 +1,47 @@
+### Lab 8 — генерація JWT при логіні
+# Скопіюйте токен на https://jwt.io і подивіться claims: sub, fullName, authorities, iat, exp
+@baseUrl = http://localhost:8080/api/v1
+
+### 1. Логін тренера -> 200, у відповіді є token
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "coach@gym.ua",
+  "password": "coach"
+}
+
+> {% client.global.set("coachToken", response.body.token); %}
+
+### 2. Логін клієнта -> 200, токен з authorities = [ROLE_USER]
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "client@gym.ua",
+  "password": "client"
+}
+
+> {% client.global.set("clientToken", response.body.token); %}
+
+### 3. Логін власника -> 200, authorities = [ROLE_SUPERADMIN]
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "owner@gym.ua",
+  "password": "owner"
+}
+
+### 4. Неправильний пароль -> 401, токен не видається
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "client@gym.ua",
+  "password": "123456"
+}
+
+### 5. Спроба використати токен -> поки 401 (JwtFilter з'явиться в лабі 9)
+GET {{baseUrl}}/workouts
+Authorization: Bearer {{coachToken}}

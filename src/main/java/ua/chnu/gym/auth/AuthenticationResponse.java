@@ -3,7 +3,7 @@ package ua.chnu.gym.auth;
 import java.util.List;
 
 /**
- * Відповідь на логін. У лабі 8 сюди додасться JWT-токен.
+ * Відповідь на логін: JWT-токен + коротка інформація про користувача.
  */
-public record AuthenticationResponse(String email, String fullName, List<String> roles) {
+public record AuthenticationResponse(String token, String email, String fullName, List<String> roles) {
 }
