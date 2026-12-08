@@ -44,3 +44,15 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * Без авторизації або з неправильним паролем — `401 Unauthorized`.
 * `POST/PUT/DELETE` поки що повертають `403`, бо CSRF увімкнено за замовчуванням (розв'язуємо в лабі 3).
 * Запити: `src/test/http/basic-auth.http`.
+
+---
+
+## Лаба 3 — CSRF + аудит
+
+* Дані перенесено в **MongoDB** (`docker compose up -d`), `WorkoutRepository extends MongoRepository`.
+* `DataInitializer` засіває БД трьома тренуваннями (вимикається `app.seed.enabled=false`).
+* **CSRF**: `CookieCsrfTokenRepository` — токен у cookie `XSRF-TOKEN`, повертати в заголовку `X-XSRF-TOKEN`.
+  Токен також можна взяти з `GET /api/v1/csrf`.
+* **Аудит**: `Auditable` (`createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate`, `version`),
+  `@EnableMongoAuditing`, `AuditorAwareImpl` бере ім'я з `SecurityContext`.
+* Запити: `src/test/http/csrf-audit.http`.

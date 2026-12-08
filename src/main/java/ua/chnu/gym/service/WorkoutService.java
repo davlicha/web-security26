@@ -1,41 +1,34 @@
 package ua.chnu.gym.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import ua.chnu.gym.model.Workout;
+import ua.chnu.gym.repository.WorkoutRepository;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
+@RequiredArgsConstructor
 public class WorkoutService {
 
-    private final List<Workout> workouts = new ArrayList<>();
-
-    {
-        workouts.add(new Workout("1", "Full body starter", "FULL_BODY", 45, "EASY"));
-        workouts.add(new Workout("2", "Leg day", "LEGS", 60, "HARD"));
-        workouts.add(new Workout("3", "Push: chest & triceps", "CHEST", 50, "MEDIUM"));
-    }
+    private final WorkoutRepository workoutRepository;
 
     public List<Workout> getAll() {
-        return workouts;
+        return workoutRepository.findAll();
     }
 
     public Workout getById(String id) {
-        return workouts.stream()
-                .filter(w -> w.getId().equals(id))
-                .findFirst()
+        return workoutRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Workout not found: " + id));
     }
 
     public Workout create(Workout workout) {
-        workout.setId(UUID.randomUUID().toString());
-        workouts.add(workout);
-        return workout;
+        workout.setId(null);
+        workout.setVersion(null);
+        return workoutRepository.save(workout);
     }
 
     public Workout update(String id, Workout workout) {
@@ -44,10 +37,10 @@ public class WorkoutService {
         existing.setMuscleGroup(workout.getMuscleGroup());
         existing.setDurationMinutes(workout.getDurationMinutes());
         existing.setDifficulty(workout.getDifficulty());
-        return existing;
+        return workoutRepository.save(existing);
     }
 
     public void delete(String id) {
-        workouts.remove(getById(id));
+        workoutRepository.delete(getById(id));
     }
 }

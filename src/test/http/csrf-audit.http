@@ -1,0 +1,79 @@
+### Lab 3 — CSRF + аудит (MongoDB)
+# Перед запуском: docker compose up -d
+@baseUrl = http://localhost:8080/api/v1
+
+### 0. Отримати CSRF-токен (зберігається у змінну csrfToken)
+GET {{baseUrl}}/csrf
+Authorization: Basic coach coach
+
+> {% client.global.set("csrfToken", response.body.token); %}
+
+### 1. POST без CSRF-токена -> 403
+POST {{baseUrl}}/workouts
+Authorization: Basic coach coach
+Content-Type: application/json
+
+{
+  "title": "Cardio intervals",
+  "muscleGroup": "CARDIO",
+  "durationMinutes": 30,
+  "difficulty": "MEDIUM"
+}
+
+### 2. POST з неправильним CSRF-токеном -> 403
+POST {{baseUrl}}/workouts
+Authorization: Basic coach coach
+X-XSRF-TOKEN: fake-token
+Content-Type: application/json
+
+{
+  "title": "Cardio intervals",
+  "muscleGroup": "CARDIO",
+  "durationMinutes": 30,
+  "difficulty": "MEDIUM"
+}
+
+### 3. POST з CSRF-токеном -> 201, createdBy = coach, version = 0
+POST {{baseUrl}}/workouts
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Cardio intervals",
+  "muscleGroup": "CARDIO",
+  "durationMinutes": 30,
+  "difficulty": "MEDIUM"
+}
+
+> {% client.global.set("workoutId", response.body.id); %}
+
+### 4. GET -> 200, видно поля аудиту
+GET {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+
+### 5. PUT з CSRF-токеном -> 200, lastModifiedBy = coach, version = 1
+PUT {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Cardio intervals (HIIT)",
+  "muscleGroup": "CARDIO",
+  "durationMinutes": 35,
+  "difficulty": "HARD"
+}
+
+### 6. DELETE без CSRF-токена -> 403
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+
+### 7. DELETE з CSRF-токеном -> 204
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
+
+### 8. Всі тренування (засіяні при старті мають createdBy = system) -> 200
+GET {{baseUrl}}/workouts
+Authorization: Basic coach coach
