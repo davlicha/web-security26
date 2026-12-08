@@ -26,6 +26,6 @@ public class Workout extends Auditable {
     private String id;
     private String title;
     private String muscleGroup;
-    private int durationMinutes;
+    private Integer durationMinutes;
     private String difficulty;
 }

@@ -74,3 +74,13 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 * `GET /api/v1/workouts/**` — `USER`, `ADMIN`; `POST/PUT/DELETE` — тільки `ADMIN`.
 * `/api/v1/gym/hello` — всім; `/gym/client` — `USER`; `/gym/coach` — `ADMIN`; `/gym/owner` — `SUPERADMIN`; `/gym/staff` — `ADMIN`/`SUPERADMIN`.
 * Запити: `src/test/http/multi-user.http`.
+
+---
+
+## Лаба 5 — Анотації `@PreAuthorize`
+
+* `@EnableMethodSecurity` у `SecurityConfig`; у фільтрі лишилося тільки `permitAll` для публічних адрес і `authenticated()` для решти.
+* Ролі перевіряються анотаціями на методах `WorkoutController` і `GymController`
+  (`hasRole('ADMIN')`, `hasAnyRole('USER', 'ADMIN')`, …).
+* Паролі користувачів зберігаються як **BCrypt**-хеші (`PasswordEncoder`).
+* Запити: `src/test/http/annotations.http`.

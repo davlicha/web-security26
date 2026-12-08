@@ -1,0 +1,84 @@
+### Lab 5 — @PreAuthorize на методах, паролі в BCrypt
+# coach/coach = ADMIN, client/client = USER, owner/owner = SUPERADMIN
+@baseUrl = http://localhost:8080/api/v1
+
+### 0. CSRF-токен
+GET {{baseUrl}}/csrf
+Authorization: Basic coach coach
+
+> {% client.global.set("csrfToken", response.body.token); %}
+
+### 1. coach створює тренування -> 201 (@PreAuthorize("hasRole('ADMIN')"))
+POST {{baseUrl}}/workouts
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Deadlift focus",
+  "muscleGroup": "BACK",
+  "durationMinutes": 60,
+  "difficulty": "HARD"
+}
+
+> {% client.global.set("workoutId", response.body.id); %}
+
+### 2. client читає список -> 200 (hasAnyRole('USER','ADMIN'))
+GET {{baseUrl}}/workouts
+Authorization: Basic client client
+
+### 3. owner читає список -> 403
+GET {{baseUrl}}/workouts
+Authorization: Basic owner owner
+
+### 4. client читає одне тренування -> 200
+GET {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic client client
+
+### 5. client оновлює тренування -> 403
+PUT {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic client client
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Deadlift focus",
+  "muscleGroup": "BACK",
+  "durationMinutes": 30,
+  "difficulty": "EASY"
+}
+
+### 6. coach оновлює тренування -> 200
+PUT {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "title": "Deadlift focus",
+  "muscleGroup": "BACK",
+  "durationMinutes": 75,
+  "difficulty": "HARD"
+}
+
+### 7. client видаляє тренування -> 403
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic client client
+X-XSRF-TOKEN: {{csrfToken}}
+
+### 8. coach -> /gym/coach -> 200
+GET {{baseUrl}}/gym/coach
+Authorization: Basic coach coach
+
+### 9. client -> /gym/coach -> 403
+GET {{baseUrl}}/gym/coach
+Authorization: Basic client client
+
+### 10. owner -> /gym/staff -> 200 (hasAnyRole('ADMIN','SUPERADMIN'))
+GET {{baseUrl}}/gym/staff
+Authorization: Basic owner owner
+
+### 11. coach видаляє тренування -> 204
+DELETE {{baseUrl}}/workouts/{{workoutId}}
+Authorization: Basic coach coach
+X-XSRF-TOKEN: {{csrfToken}}
