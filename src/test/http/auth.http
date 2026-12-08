@@ -1,0 +1,60 @@
+### Lab 7 — користувачі в MongoDB, логін через AuthenticationManager
+# coach@gym.ua / coach = ADMIN, client@gym.ua / client = USER, owner@gym.ua / owner = SUPERADMIN
+@baseUrl = http://localhost:8080/api/v1
+
+### 1. Логін тренера -> 200 (fullName, roles)
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "coach@gym.ua",
+  "password": "coach"
+}
+
+### 2. Логін клієнта -> 200
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "client@gym.ua",
+  "password": "client"
+}
+
+### 3. Логін власника -> 200
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "owner@gym.ua",
+  "password": "owner"
+}
+
+### 4. Неправильний пароль -> 401
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "coach@gym.ua",
+  "password": "wrong"
+}
+
+### 5. Неіснуючий користувач -> 401
+POST {{baseUrl}}/auth/authenticate
+Content-Type: application/json
+
+{
+  "email": "nobody@gym.ua",
+  "password": "coach"
+}
+
+### 6. Basic Auth тепер теж з користувачами з БД: client читає тренування -> 200
+GET {{baseUrl}}/workouts
+Authorization: Basic client@gym.ua client
+
+### 7. Basic Auth: owner читає тренування -> 403
+GET {{baseUrl}}/workouts
+Authorization: Basic owner@gym.ua owner
+
+### 8. Basic Auth: coach -> /gym/coach -> 200
+GET {{baseUrl}}/gym/coach
+Authorization: Basic coach@gym.ua coach

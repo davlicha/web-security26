@@ -98,3 +98,21 @@ Spring Boot 4.1 · Java 25 · Spring Security · MongoDB · JWT.
 ```bash
 ./mvnw test
 ```
+
+---
+
+## Лаба 7 — Налаштування для JWT: користувачі в БД і логін
+
+* `User` (документ MongoDB, реалізує `UserDetails`), `Role` (`ADMIN`, `USER`, `SUPERADMIN`), `UserRepository`.
+* `UserDetailsServiceImpl` шукає користувача за email; `UserInitializer` створює демо-користувачів:
+
+| Email / пароль | Роль |
+|---|---|
+| `coach@gym.ua` / `coach`   | `ADMIN` |
+| `client@gym.ua` / `client` | `USER` |
+| `owner@gym.ua` / `owner`   | `SUPERADMIN` |
+
+* `BeansConfiguration`: `PasswordEncoder` (BCrypt), `DaoAuthenticationProvider`, `AuthenticationManager`.
+* `POST /api/v1/auth/authenticate` (`{"email", "password"}`) — перевіряє логін через `AuthenticationManager`
+  і повертає ім'я та ролі; неправильні дані — `401`. Токен з'явиться в лабі 8.
+* Запити: `src/test/http/auth.http`.
